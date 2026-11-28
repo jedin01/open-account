@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_abertura_conta" targetNamespace="http://open-account.ao/bpmn" exporter="open-account" exporterVersion="0.1">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_banco" name="Abertura de conta de depósito (Angola)" processRef="Process_abertura_conta" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_abertura_conta" name="Abertura de conta de depósito" isExecutable="false">
+    <bpmn:documentation>Modelo de estudo. Etiqueta [N] = exigido por norma; [P] = prática habitual do banco. Referência: 28 de Novembro de 2026.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="lane_cliente" name="Cliente">
+        <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>F3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_banco" name="Banco (balcão e operações)">
+        <bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>F2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T10</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T11</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>F1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_compliance" name="Compliance">
+        <bpmn:flowNodeRef>T4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="E1" name="Cliente decide abrir conta">
+      <bpmn:outgoing>Flow_E1_T1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="T1" name="Solicitar abertura e escolher canal">
+      <bpmn:documentation>[N] Aviso 1/23, art. 3.º n.º 4 a 6. Canal presencial, à distância ou por entidade terceira com competência legal ou contratual.</bpmn:documentation>
+      <bpmn:incoming>Flow_E1_T1</bpmn:incoming>
+      <bpmn:outgoing>Flow_T1_T2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T2" name="Preencher ficha de cliente e entregar documentos">
+      <bpmn:documentation>[N] Aviso 1/23, art. 4.º n.º 1 e Anexo I. Campos mínimos por perfil e motivo da abertura.</bpmn:documentation>
+      <bpmn:incoming>Flow_T1_T2</bpmn:incoming>
+      <bpmn:outgoing>Flow_T2_T3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T3" name="Verificar identidade e documentos">
+      <bpmn:documentation>[N] Lei 5/20, art. 11.º e 12.º; Aviso 1/23, Anexo I, ponto I.4. Verificação antes de estabelecer a relação.</bpmn:documentation>
+      <bpmn:incoming>Flow_T2_T3</bpmn:incoming>
+      <bpmn:outgoing>Flow_T3_G1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G1" name="Identidade comprovada?">
+      <bpmn:incoming>Flow_T3_G1</bpmn:incoming>
+      <bpmn:outgoing>Flow_G1_R1</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G1_T4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="R1" name="Recusar abertura e registar fundamentação">
+      <bpmn:documentation>[N] Lei 5/20, art. 15.º; Aviso 1/23, Anexo I, ponto I.4. Havendo suspeita de crime há comunicações legais, fora deste modelo.</bpmn:documentation>
+      <bpmn:incoming>Flow_G1_R1</bpmn:incoming>
+      <bpmn:incoming>Flow_G3_R1</bpmn:incoming>
+      <bpmn:outgoing>Flow_R1_F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="F2" name="Abertura recusada">
+      <bpmn:incoming>Flow_R1_F2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="T4" name="Rastrear PEP e sanções, identificar beneficiário efectivo e classificar risco">
+      <bpmn:documentation>[N] Lei 5/20, art. 11.º e 14.º; Lei 11/24, art. 12.º-A. Beneficiário efectivo com fontes credíveis.</bpmn:documentation>
+      <bpmn:incoming>Flow_G1_T4</bpmn:incoming>
+      <bpmn:outgoing>Flow_T4_G2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G2" name="Diligência reforçada?">
+      <bpmn:incoming>Flow_T4_G2</bpmn:incoming>
+      <bpmn:outgoing>Flow_G2_T5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G2_T6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T5" name="Aplicar diligência reforçada">
+      <bpmn:documentation>[N] Lei 5/20, art. 14.º. Origem do património e dos fundos; autorização do órgão de gestão se PEP; monitorização reforçada. Texto a confirmar após a Lei 8/26.</bpmn:documentation>
+      <bpmn:incoming>Flow_G2_T5</bpmn:incoming>
+      <bpmn:outgoing>Flow_T5_G3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G3" name="Aprovada?">
+      <bpmn:incoming>Flow_T5_G3</bpmn:incoming>
+      <bpmn:outgoing>Flow_G3_T6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G3_R1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T6" name="Disponibilizar condições gerais e particulares e ficha técnica, e arquivar prova">
+      <bpmn:documentation>[N] Aviso 1/23, art. 5.º. Antes da abertura da conta. Condições gerais cobrem os temas mínimos das alíneas a a m.</bpmn:documentation>
+      <bpmn:incoming>Flow_G2_T6</bpmn:incoming>
+      <bpmn:incoming>Flow_G3_T6</bpmn:incoming>
+      <bpmn:outgoing>Flow_T6_T7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T7" name="Assinar ficha e contrato">
+      <bpmn:documentation>[N] Aviso 1/23, art. 4.º n.º 2 e 3. Biometria quando o cliente não sabe ou não pode assinar.</bpmn:documentation>
+      <bpmn:incoming>Flow_T6_T7</bpmn:incoming>
+      <bpmn:outgoing>Flow_T7_T8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T8" name="Celebrar contrato de abertura de conta">
+      <bpmn:documentation>[N] Aviso 1/23, art. 2.º g). Ficha de cliente mais condições gerais e, quando aplicável, particulares.</bpmn:documentation>
+      <bpmn:incoming>Flow_T7_T8</bpmn:incoming>
+      <bpmn:outgoing>Flow_T8_G4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G4" name="Abertura só à distância?">
+      <bpmn:incoming>Flow_T8_G4</bpmn:incoming>
+      <bpmn:outgoing>Flow_G4_T9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G4_T10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T9" name="Validar entrega inicial de fundos">
+      <bpmn:documentation>[N] Aviso 1/23, art. 4.º n.º 4 e art. 3.º n.º 7. Transferência que identifique o ordenante, de banco que aplique diligência; justificação credível se o ordenante for outra pessoa. Leitura do n.º 7 a confirmar.</bpmn:documentation>
+      <bpmn:incoming>Flow_G4_T9</bpmn:incoming>
+      <bpmn:outgoing>Flow_T9_G5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G5" name="Fundos aceites?">
+      <bpmn:incoming>Flow_T9_G5</bpmn:incoming>
+      <bpmn:outgoing>Flow_G5_T10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G5_F3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="F3" name="Abertura não concluída">
+      <bpmn:incoming>Flow_G5_F3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="T10" name="Criar e activar conta">
+      <bpmn:documentation>[P] Prática do banco. Limite legal: sem movimentos nem instrumentos de pagamento antes da verificação (Lei 5/20, art. 12.º).</bpmn:documentation>
+      <bpmn:incoming>Flow_G4_T10</bpmn:incoming>
+      <bpmn:incoming>Flow_G5_T10</bpmn:incoming>
+      <bpmn:outgoing>Flow_T10_T11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T11" name="Arquivar dossiê e conservar 10 anos">
+      <bpmn:documentation>[N] Lei 5/20, art. 16.º; Aviso 1/23, Anexo I, ponto I.3. Acesso rápido para as autoridades.</bpmn:documentation>
+      <bpmn:incoming>Flow_T10_T11</bpmn:incoming>
+      <bpmn:outgoing>Flow_T11_F1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="F1" name="Conta aberta e activa">
+      <bpmn:incoming>Flow_T11_F1</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_E1_T1" sourceRef="E1" targetRef="T1" />
+    <bpmn:sequenceFlow id="Flow_T1_T2" sourceRef="T1" targetRef="T2" />
+    <bpmn:sequenceFlow id="Flow_T2_T3" sourceRef="T2" targetRef="T3" />
+    <bpmn:sequenceFlow id="Flow_T3_G1" sourceRef="T3" targetRef="G1" />
+    <bpmn:sequenceFlow id="Flow_G1_R1" name="Não" sourceRef="G1" targetRef="R1" />
+    <bpmn:sequenceFlow id="Flow_G1_T4" name="Sim" sourceRef="G1" targetRef="T4" />
+    <bpmn:sequenceFlow id="Flow_R1_F2" sourceRef="R1" targetRef="F2" />
+    <bpmn:sequenceFlow id="Flow_T4_G2" sourceRef="T4" targetRef="G2" />
+    <bpmn:sequenceFlow id="Flow_G2_T5" name="Sim" sourceRef="G2" targetRef="T5" />
+    <bpmn:sequenceFlow id="Flow_G2_T6" name="Não" sourceRef="G2" targetRef="T6" />
+    <bpmn:sequenceFlow id="Flow_T5_G3" sourceRef="T5" targetRef="G3" />
+    <bpmn:sequenceFlow id="Flow_G3_T6" name="Sim" sourceRef="G3" targetRef="T6" />
+    <bpmn:sequenceFlow id="Flow_G3_R1" name="Não" sourceRef="G3" targetRef="R1" />
+    <bpmn:sequenceFlow id="Flow_T6_T7" sourceRef="T6" targetRef="T7" />
+    <bpmn:sequenceFlow id="Flow_T7_T8" sourceRef="T7" targetRef="T8" />
+    <bpmn:sequenceFlow id="Flow_T8_G4" sourceRef="T8" targetRef="G4" />
+    <bpmn:sequenceFlow id="Flow_G4_T9" name="Sim" sourceRef="G4" targetRef="T9" />
+    <bpmn:sequenceFlow id="Flow_G4_T10" name="Não" sourceRef="G4" targetRef="T10" />
+    <bpmn:sequenceFlow id="Flow_T9_G5" sourceRef="T9" targetRef="G5" />
+    <bpmn:sequenceFlow id="Flow_G5_T10" name="Sim" sourceRef="G5" targetRef="T10" />
+    <bpmn:sequenceFlow id="Flow_G5_F3" name="Não" sourceRef="G5" targetRef="F3" />
+    <bpmn:sequenceFlow id="Flow_T10_T11" sourceRef="T10" targetRef="T11" />
+    <bpmn:sequenceFlow id="Flow_T11_F1" sourceRef="T11" targetRef="F1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_banco_di" bpmnElement="Participant_banco" isHorizontal="true"><dc:Bounds x="40" y="40" width="2820" height="510" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_cliente_di" bpmnElement="lane_cliente" isHorizontal="true"><dc:Bounds x="70" y="40" width="2790" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_banco_di" bpmnElement="lane_banco" isHorizontal="true"><dc:Bounds x="70" y="210" width="2790" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_compliance_di" bpmnElement="lane_compliance" isHorizontal="true"><dc:Bounds x="70" y="380" width="2790" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E1_di" bpmnElement="E1"><dc:Bounds x="172" y="107" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="135" y="147" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T1_di" bpmnElement="T1"><dc:Bounds x="290" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T2_di" bpmnElement="T2"><dc:Bounds x="440" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T3_di" bpmnElement="T3"><dc:Bounds x="590" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1" isMarkerVisible="true"><dc:Bounds x="765" y="270" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="740" y="324" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="R1_di" bpmnElement="R1"><dc:Bounds x="890" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="F2_di" bpmnElement="F2"><dc:Bounds x="1072" y="277" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1035" y="317" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T4_di" bpmnElement="T4"><dc:Bounds x="890" y="425" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2" isMarkerVisible="true"><dc:Bounds x="1065" y="440" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1040" y="494" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T5_di" bpmnElement="T5"><dc:Bounds x="1190" y="425" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G3_di" bpmnElement="G3" isMarkerVisible="true"><dc:Bounds x="1365" y="440" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1340" y="494" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T6_di" bpmnElement="T6"><dc:Bounds x="1490" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T7_di" bpmnElement="T7"><dc:Bounds x="1640" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T8_di" bpmnElement="T8"><dc:Bounds x="1790" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G4_di" bpmnElement="G4" isMarkerVisible="true"><dc:Bounds x="1965" y="270" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1940" y="324" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T9_di" bpmnElement="T9"><dc:Bounds x="2090" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G5_di" bpmnElement="G5" isMarkerVisible="true"><dc:Bounds x="2265" y="270" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2240" y="324" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="F3_di" bpmnElement="F3"><dc:Bounds x="2272" y="107" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2235" y="147" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T10_di" bpmnElement="T10"><dc:Bounds x="2390" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T11_di" bpmnElement="T11"><dc:Bounds x="2540" y="255" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="F1_di" bpmnElement="F1"><dc:Bounds x="2722" y="277" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2685" y="317" width="110" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_E1_T1_di" bpmnElement="Flow_E1_T1">
+        <di:waypoint x="208" y="125" />
+        <di:waypoint x="290" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T1_T2_di" bpmnElement="Flow_T1_T2">
+        <di:waypoint x="390" y="125" />
+        <di:waypoint x="440" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T2_T3_di" bpmnElement="Flow_T2_T3">
+        <di:waypoint x="540" y="125" />
+        <di:waypoint x="565" y="125" />
+        <di:waypoint x="565" y="295" />
+        <di:waypoint x="590" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T3_G1_di" bpmnElement="Flow_T3_G1">
+        <di:waypoint x="690" y="295" />
+        <di:waypoint x="765" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G1_R1_di" bpmnElement="Flow_G1_R1">
+        <di:waypoint x="815" y="295" />
+        <di:waypoint x="890" y="295" />
+        <bpmndi:BPMNLabel><dc:Bounds x="821" y="275" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G1_T4_di" bpmnElement="Flow_G1_T4">
+        <di:waypoint x="790" y="320" />
+        <di:waypoint x="790" y="465" />
+        <di:waypoint x="890" y="465" />
+        <bpmndi:BPMNLabel><dc:Bounds x="796" y="324" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R1_F2_di" bpmnElement="Flow_R1_F2">
+        <di:waypoint x="990" y="295" />
+        <di:waypoint x="1072" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T4_G2_di" bpmnElement="Flow_T4_G2">
+        <di:waypoint x="990" y="465" />
+        <di:waypoint x="1065" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G2_T5_di" bpmnElement="Flow_G2_T5">
+        <di:waypoint x="1115" y="465" />
+        <di:waypoint x="1190" y="465" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1121" y="445" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G2_T6_di" bpmnElement="Flow_G2_T6">
+        <di:waypoint x="1090" y="440" />
+        <di:waypoint x="1090" y="394" />
+        <di:waypoint x="1540" y="394" />
+        <di:waypoint x="1540" y="335" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1096" y="420" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T5_G3_di" bpmnElement="Flow_T5_G3">
+        <di:waypoint x="1290" y="465" />
+        <di:waypoint x="1365" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G3_T6_di" bpmnElement="Flow_G3_T6">
+        <di:waypoint x="1415" y="465" />
+        <di:waypoint x="1452.5" y="465" />
+        <di:waypoint x="1452.5" y="295" />
+        <di:waypoint x="1490" y="295" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1421" y="445" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G3_R1_di" bpmnElement="Flow_G3_R1">
+        <di:waypoint x="1390" y="440" />
+        <di:waypoint x="1390" y="366" />
+        <di:waypoint x="940" y="366" />
+        <di:waypoint x="940" y="335" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1396" y="420" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T6_T7_di" bpmnElement="Flow_T6_T7">
+        <di:waypoint x="1590" y="295" />
+        <di:waypoint x="1615" y="295" />
+        <di:waypoint x="1615" y="125" />
+        <di:waypoint x="1640" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T7_T8_di" bpmnElement="Flow_T7_T8">
+        <di:waypoint x="1740" y="125" />
+        <di:waypoint x="1765" y="125" />
+        <di:waypoint x="1765" y="295" />
+        <di:waypoint x="1790" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T8_G4_di" bpmnElement="Flow_T8_G4">
+        <di:waypoint x="1890" y="295" />
+        <di:waypoint x="1965" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G4_T9_di" bpmnElement="Flow_G4_T9">
+        <di:waypoint x="2015" y="295" />
+        <di:waypoint x="2090" y="295" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2021" y="275" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G4_T10_di" bpmnElement="Flow_G4_T10">
+        <di:waypoint x="1990" y="270" />
+        <di:waypoint x="1990" y="224" />
+        <di:waypoint x="2440" y="224" />
+        <di:waypoint x="2440" y="255" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1996" y="250" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T9_G5_di" bpmnElement="Flow_T9_G5">
+        <di:waypoint x="2190" y="295" />
+        <di:waypoint x="2265" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G5_T10_di" bpmnElement="Flow_G5_T10">
+        <di:waypoint x="2315" y="295" />
+        <di:waypoint x="2390" y="295" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2321" y="275" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G5_F3_di" bpmnElement="Flow_G5_F3">
+        <di:waypoint x="2290" y="270" />
+        <di:waypoint x="2290" y="143" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2296" y="246" width="28" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T10_T11_di" bpmnElement="Flow_T10_T11">
+        <di:waypoint x="2490" y="295" />
+        <di:waypoint x="2540" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T11_F1_di" bpmnElement="Flow_T11_F1">
+        <di:waypoint x="2640" y="295" />
+        <di:waypoint x="2722" y="295" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
